@@ -1,0 +1,67 @@
+<div class="form-container">
+  <div class="form-header">
+    <h2>{{ isEdicion ? 'Modificar Matricula #' + matriculaIdEditar : 'Registrar Nueva Matricula' }}</h2>
+  </div>
+
+  <form [formGroup]="matriculaForm" (ngSubmit)="guardar()" class="form-body">
+    <div class="form-group">
+      <label>ID Matricula</label>
+      <input type="text" formControlName="idMatricula" placeholder="Ej: MAT2024001">
+      <small *ngIf="idMatricula?.touched && idMatricula?.errors?.['required']" class="error">El ID de matricula es obligatorio.</small>
+      <small *ngIf="idMatricula?.touched && idMatricula?.errors?.['minlength']" class="error">Minimo 3 caracteres.</small>
+    </div>
+
+    <div class="form-group">
+      <label>Estudiante</label>
+      <input type="text" formControlName="estudiante" placeholder="Ej: Juan Perez Garcia">
+      <small *ngIf="estudiante?.touched && estudiante?.errors?.['required']" class="error">El nombre del estudiante es obligatorio.</small>
+      <small *ngIf="estudiante?.touched && estudiante?.errors?.['minlength']" class="error">Minimo 3 caracteres.</small>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Carrera</label>
+        <input type="text" formControlName="nombreCarrera" placeholder="Ej: Ingenieria de Sistemas">
+        <small *ngIf="nombreCarrera?.touched && nombreCarrera?.errors?.['required']" class="error">La carrera es obligatoria.</small>
+      </div>
+      <div class="form-group">
+        <label>Sede</label>
+        <input type="text" formControlName="nombreSede" placeholder="Ej: Lima">
+        <small *ngIf="nombreSede?.touched && nombreSede?.errors?.['required']" class="error">La sede es obligatoria.</small>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Promotor</label>
+      <input type="text" formControlName="promotor" placeholder="Ej: Carlos Lopez">
+      <small *ngIf="promotor?.touched && promotor?.errors?.['required']" class="error">El promotor es obligatorio.</small>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Monto ($)</label>
+        <input type="number" step="0.01" formControlName="monto" placeholder="Ej: 1500.00">
+        <small *ngIf="monto?.touched && monto?.errors?.['required']" class="error">El monto es obligatorio.</small>
+        <small *ngIf="monto?.touched && monto?.errors?.['min']" class="error">No puede ser menor a 0.</small>
+      </div>
+      <div class="form-group">
+        <label>Estado</label>
+        <select formControlName="estado">
+          <option value="">Selecciona un estado</option>
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+          <option value="Suspendido">Suspendido</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" [disabled]="matriculaForm.invalid">
+        {{ isEdicion ? 'Actualizar' : 'Guardar' }}
+      </button>
+      <button type="button" (click)="resetFormulario()">
+        Limpiar
+      </button>
+    </div>
+  </form>
+</div>

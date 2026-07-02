@@ -1,0 +1,119 @@
+<div class="page-container">
+  <div class="page-header">
+    <div class="page-title">
+      <h1>Sistema de Matriculas</h1>
+      <p>Gestion Integral de Matriculas - Valle Grande</p>
+    </div>
+    <div class="tabs-container">
+      <button class="tab-button" [ngClass]="{'active': pestanaActual === 'maestra'}" (click)="cambiarPestana('maestra')">
+        Catalogo
+      </button>
+      <button class="tab-button" [ngClass]="{'active': pestanaActual === 'reportes'}" (click)="cambiarPestana('reportes')">
+        Reportes
+      </button>
+    </div>
+  </div>
+
+  <!-- Vista Maestra -->
+  <div *ngIf="pestanaActual === 'maestra'" class="content-grid">
+    <app-matricula-form [matriculaIdEditar]="idSeleccionadoParaEditar" (operacionExitosa)="cargarMatriculas(estadoActual)"></app-matricula-form>
+
+    <div class="list-card">
+      <div class="list-header">
+        <h2>Listado de Matriculas</h2>
+        <div class="controls">
+          <div class="state-buttons">
+            <button class="state-btn" [ngClass]="{'active': estadoActual === 'Activo'}" (click)="cargarMatriculas('Activo')">
+              Activas
+            </button>
+            <button class="state-btn" [ngClass]="{'active': estadoActual === 'Inactivo'}" (click)="cargarMatriculas('Inactivo')">
+              Inactivas
+            </button>
+          </div>
+          <button class="export-btn export-excel" (click)="descargarExcel()">
+            Excel
+          </button>
+          <button class="export-btn export-pdf" (click)="descargarPdf()">
+            PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="list-body">
+        <div class="filters">
+          <input type="text" class="filter-input" [(ngModel)]="filtroEstudiante" placeholder="Filtrar por estudiante...">
+          <input type="text" class="filter-input" [(ngModel)]="filtroCarrera" placeholder="Filtrar por carrera...">
+        </div>
+
+        <table class="data-table" *ngIf="obtenerMatriculasFiltradas().length > 0">
+          <thead>
+            <tr>
+              <th>ID Matricula</th>
+              <th>Estudiante</th>
+              <th>Carrera</th>
+              <th>Sede</th>
+              <th>Monto</th>
+              <th>Promotor</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let mat of obtenerMatriculasFiltradas()">
+              <td class="table-id">{{mat.idMatricula}}</td>
+              <td class="table-student">{{mat.estudiante}}</td>
+              <td>
+                <span class="table-carrera">{{mat.nombreCarrera}}</span>
+              </td>
+              <td>{{mat.nombreSede}}</td>
+              <td class="table-money">${{mat.monto | number:'1.2-2'}}</td>
+              <td>{{mat.promotor}}</td>
+              <td>
+                <div class="action-buttons">
+                  <button *ngIf="estadoActual === 'Activo'" class="action-btn btn-edit" (click)="prepararEdicion(mat.id!)">
+                    Editar
+                  </button>
+                  <button *ngIf="estadoActual === 'Activo'" class="action-btn btn-delete" (click)="eliminarLogico(mat.id!)">
+                    Baja
+                  </button>
+                  <button *ngIf="estadoActual === 'Inactivo'" class="action-btn btn-restore" (click)="restaurar(mat.id!)">
+                    Reactivar
+                  </button>
+                  <button class="action-btn btn-delete" (click)="eliminarFisico(mat.id!)">
+                    Fisico
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="empty-state" *ngIf="obtenerMatriculasFiltradas().length === 0">
+          <p>No se encontraron registros coincidentes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Vista de Reportes -->
+  <div *ngIf="pestanaActual === 'reportes'" class="reports-container">
+    <h2 class="reports-title">Reportes y Estadisticas</h2>
+    <div class="stats-grid">
+      <div class="stat-card blue">
+        <div class="stat-label">Total Matriculas Activas</div>
+        <div class="stat-value">{{matriculas.length}}</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-label">Total Recaudado</div>
+        <div class="stat-value">${{getTotalRecaudado() | number:'1.2-2'}}</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-label">Carreras Diferentes</div>
+        <div class="stat-value">{{getCarrerasUnicas().length}}</div>
+      </div>
+      <div class="stat-card amber">
+        <div class="stat-label">Sedes Activas</div>
+        <div class="stat-value">{{getSedesUnicas().length}}</div>
+      </div>
+    </div>
+  </div>
+</div>
